@@ -16,23 +16,11 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
 
-      # - uses: actions/setup-go@v5
-      #   with:
-      #     go-version-file: 'go.mod'
-
-      # - name: Run tests root
-      #   run: go test -v .
-
-      - name: Set up baseline Go
-        uses: actions/setup-go@v5
+      - uses: actions/setup-go@v5
         with:
-          go-version: 'stable'
+          # go-version-file: 'go.mod'
+          go-version: '1.28rc1' 
+          check-latest: true
 
-      - name: Install and download gotip
-        run: |
-          go install golang.org/dl/gotip@latest
-          gotip download
-
-      - name: Run tests with gotip
-        run: |
-          gotip test -v .
+      - name: Run tests root
+        run: go test -v .
