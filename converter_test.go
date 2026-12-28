@@ -481,27 +481,31 @@ func TestXWingPrivateKey(t *testing.T) {
 		name           string
 		privateKeyfile string
 		publicKeyfile  string
-		oid            asn1.ObjectIdentifier
 	}{
-		{"xwingPrivate", xwingPrivate, xwingPublic, XWING_OID},
+		{"xwingPrivate", xwingPrivate, xwingPublic},
 	}
 
 	for _, tc := range cases {
 		raw, err := os.ReadFile(tc.privateKeyfile)
 		require.NoError(t, err)
+
 		prBlock, _ := pem.Decode(raw)
 		require.NotNil(t, prBlock)
 
 		k, err := ParseXWingPKCS8PrivateKey(prBlock.Bytes)
+		require.NoError(t, err)
 
 		kem, kdf, aead := hpke.MLKEM768X25519(), hpke.HKDFSHA256(), hpke.AES256GCM()
+
 		loadedPrivKey, err := kem.NewPrivateKey(k)
 		require.NoError(t, err)
+
 		info := []byte("app-context")
 		msg := []byte("secret payload")
 
 		ciphertext, err := hpke.Seal(loadedPrivKey.PublicKey(), kdf, aead, info, msg)
 		require.NoError(t, err)
+
 		plaintext, err := hpke.Open(loadedPrivKey, kdf, aead, info, ciphertext)
 		require.NoError(t, err)
 
@@ -513,11 +517,16 @@ func TestXWingPrivateKey(t *testing.T) {
 		require.NoError(t, err)
 		puBlock, _ := pem.Decode(rawPub)
 		require.NotNil(t, prBlock)
+
 		pu, err := ParseXWingPKCS8PublicKey(puBlock.Bytes)
+		require.NoError(t, err)
+
 		loadedPublicKey, err := kem.NewPublicKey(pu)
+		require.NoError(t, err)
 
 		pubciphertext, err := hpke.Seal(loadedPublicKey, kdf, aead, info, msg)
 		require.NoError(t, err)
+
 		pubplaintext, err := hpke.Open(loadedPrivKey, kdf, aead, info, pubciphertext)
 		require.NoError(t, err)
 
